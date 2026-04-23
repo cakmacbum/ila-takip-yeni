@@ -37,6 +37,7 @@ export function useMedStore() {
     const currentLogs = [...logs];
 
     medications.forEach(med => {
+      // Sadece aktif ilaçlar için bugün görev üretilir.
       if (!med.isActive) return;
       
       med.times.forEach(time => {
@@ -72,6 +73,13 @@ export function useMedStore() {
     setMedications([...medications, newMed]);
   };
 
+  const archiveMedication = (medId: string) => {
+    // İlacı arşivle: Geçmiş kayıtlar silinmez, fakat yarına yeni görev üretmez.
+    setMedications(currentMeds => 
+      currentMeds.map(m => m.id === medId ? { ...m, isActive: false } : m)
+    );
+  };
+
   const markLog = (logId: string, status: 'taken' | 'missed') => {
     setLogs(currentLogs => 
       currentLogs.map(log => {
@@ -100,6 +108,7 @@ export function useMedStore() {
     medications,
     logs,
     addMedication,
+    archiveMedication,
     markLog
   };
 }

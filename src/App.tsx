@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useMedStore } from './store';
+import { useLanguage } from './i18n';
 import { Dashboard } from './views/Dashboard';
 import { AddMedication } from './views/AddMedication';
 import { History } from './views/History';
@@ -9,10 +10,10 @@ import { BellRing } from 'lucide-react';
 
 export default function App() {
   const { medications, logs, addMedication, archiveMedication, markLog } = useMedStore();
+  const { t, dir } = useLanguage();
   const [currentTab, setCurrentTab] = useState('home');
   const [alarmTime, setAlarmTime] = useState<string | null>(null);
 
-  // Alarm denetleyicisi (Her dakika kontrol eder)
   useEffect(() => {
     const checkAlarms = () => {
       const now = new Date();
@@ -28,13 +29,12 @@ export default function App() {
       if (hasPendingNow && alarmTime !== currentHhMm) {
         setAlarmTime(currentHhMm);
       } else if (!hasPendingNow && alarmTime === currentHhMm) {
-        // Zamanı geçince alarm barını gizle
         setAlarmTime(null);
       }
     };
 
     checkAlarms();
-    const interval = setInterval(checkAlarms, 30000); // 30 saniyede bir kontrol et
+    const interval = setInterval(checkAlarms, 30000); 
     return () => clearInterval(interval);
   }, [logs, alarmTime]);
 
@@ -44,19 +44,20 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans relative transition-colors duration-300" dir={dir}>
+      
       {/* Alarm Bar */}
       {alarmTime && (
         <div className="fixed top-0 left-0 right-0 bg-blue-600 text-white p-4 shadow-lg z-50 flex items-center justify-between">
           <div className="flex items-center gap-3">
-             <BellRing className="w-6 h-6 animate-bounce" />
-             <p className="text-sm font-bold">Saat: {alarmTime}  — İlaç Alma Vakti Geldi!</p>
+             <BellRing className="w-6 h-6 animate-bounce shrink-0" />
+             <p className="text-sm font-bold">{t('alarm_time')} {alarmTime} {t('alarm_msg')}</p>
           </div>
           <button onClick={() => setAlarmTime(null)} className="text-blue-200 hover:text-white font-bold text-xl px-2">×</button>
         </div>
       )}
 
-      <main className="min-h-screen">
+      <main className="min-h-screen pb-20">
         {currentTab === 'home' && (
           <Dashboard 
             medications={medications} 
@@ -88,3 +89,4 @@ export default function App() {
     </div>
   );
 }
+
